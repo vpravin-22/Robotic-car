@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>ROBO CONTROL</title>
+
+<style>
+
+/* GENERAL */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    background: #080d18;
+    color: white;
+    font-family: Arial, sans-serif;
+    padding: 18px;
+}
+
+.container {
+    max-width: 480px;
+    margin: auto;
+}
+
+/* HEADER */
+
+header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 22px;
+}
+
+.logo h1 {
+    font-size: 23px;
+    color: #00d9ff;
+    letter-spacing: 2px;
+}
+
+.logo p {
+    font-size: 11px;
+    color: #8794a8;
+    margin-top: 5px;
+}
+
+.wifi {
+    background: #142a27;
+    color: #00ffad;
+    padding: 9px 12px;
+    border-radius: 20px;
+    font-size: 11px;
+}
+
+/* COMMON CARD */
+
+.card {
+    background: #111a2a;
+    border: 1px solid #243149;
+    border-radius: 15px;
+    padding: 16px;
+    margin-bottom: 17px;
+}
+
+.card-title {
+    font-size: 15px;
+    margin-bottom: 14px;
+    color: #dceaff;
+}
+
+/* CAMERA */
+
+.camera {
+    width: 100%;
+    height: 220px;
+    background: #050910;
+    border: 1px solid #26364d;
+    border-radius: 12px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    overflow: hidden;
+    position: relative;
+}
+
+.camera img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+.camera-text {
+    color: #718096;
+    font-size: 13px;
+    text-align: center;
+}
+
+.live {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    background: #b51d32;
+    padding: 6px 10px;
+    font-size: 10px;
+    border-radius: 5px;
+    z-index: 2;
+}
+
+/* DISTANCE */
+
+.sensor-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 9px;
+}
+
+.sensor {
+    background: #1a2940;
+    border-radius: 10px;
+    padding: 13px 5px;
+    text-align: center;
+}
+
+.sensor p {
+    font-size: 11px;
+    color: #9baac0;
+    margin-bottom: 9px;
+}
+
+.sensor h2 {
+    color: #00d9ff;
+    font-size: 20px;
+}
+
+.sensor small {
+    color: #8190a5;
+    font-size: 10px;
+}
+
+/* LIDAR */
+
+.lidar {
+    background: #142c3b;
+    border-radius: 10px;
+    padding: 15px;
+    text-align: center;
+    margin-top: 12px;
+}
+
+.lidar p {
+    color: #a6b7ca;
+    font-size: 12px;
+}
+
+.lidar h2 {
+    color: #00ffad;
+    font-size: 26px;
+    margin-top: 7px;
+}
+
+/* CONTROL */
+
+.control-area {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    justify-items: center;
+    align-items: center;
+}
+
+.control-btn {
+    width: 75px;
+    height: 62px;
+    border: 1px solid #176c91;
+    border-radius: 13px;
+    background: #142b42;
+    color: #00d9ff;
+    font-size: 23px;
+    cursor: pointer;
+    touch-action: none;
+    user-select: none;
+}
+
+.control-btn:active {
+    background: #007fa8;
+    color: white;
+    transform: scale(0.95);
+}
+
+.stop-btn {
+    background: #a91f35;
+    color: white;
+    border: none;
+    font-size: 13px;
+    font-weight: bold;
+}
+
+.empty {
+    width: 75px;
+    height: 62px;
+}
+
+/* BATTERY */
+
+.battery {
+    background: #192b31;
+    border-radius: 10px;
+    padding: 14px;
+}
+
+.battery h2 {
+    color: #00ffad;
+    font-size: 22px;
+    margin-top: 8px;
+}
+
+.battery p {
+    font-size: 12px;
+    color: #a6b7ca;
+}
+
+/* CONNECTION */
+
+.connection input {
+    width: 100%;
+    background: #080f1d;
+    border: 1px solid #34445c;
+    padding: 12px;
+    color: white;
+    border-radius: 8px;
+    margin: 8px 0;
+    outline: none;
+}
+
+.connect-btn {
+    width: 100%;
+    padding: 12px;
+    background: #007da7;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    margin-top: 5px;
+}
+
+.status-text {
+    color: #8794a8;
+    font-size: 11px;
+    margin-top: 10px;
+}
+
+/* FOOTER */
+
+footer {
+    text-align: center;
+    color: #64748b;
+    font-size: 10px;
+    padding: 15px;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <!-- HEADER -->
+
+    <header>
+
+        <div class="logo">
+            <h1>ROBO CONTROL</h1>
+            <p>WIRELESS ROBOTIC CAR</p>
+        </div>
+
+        <div class="wifi" id="wifiStatus">
+            ● DISCONNECTED
+        </div>
+
+    </header>
+
+
+    <!-- WIFI CONNECTION -->
+
+    <section class="card connection">
+
+        <h3 class="card-title">Wi-Fi Connection</h3>
+
+        <input
+            type="text"
+            id="espIP"
+            placeholder="ESP32 IP (Example: 192.168.4.1)"
+        >
+
+        <input
+            type="text"
+            id="cameraIP"
+            placeholder="ESP32-CAM URL (Example: http://192.168.4.2:81/stream)"
+        >
+
+        <button class="connect-btn" onclick="connectRobot()">
+            CONNECT ROBOT
+        </button>
+
+        <p class="status-text" id="connectionMessage">
+            Enter your ESP32 addresses to connect.
+        </p>
+
+    </section>
+
+
+    <!-- LIVE CAMERA -->
+
+    <section class="card">
+
+        <h3 class="card-title">📷 LIVE CAMERA</h3>
+
+        <div class="camera">
+
+            <span class="live">● LIVE</span>
+
+            <div class="camera-text" id="cameraPlaceholder">
+                CAMERA STREAM<br><br>
+                Waiting for connection...
+            </div>
+
+            <img id="cameraFeed" style="display:none;">
+
+        </div>
+
+    </section>
+
+
+    <!-- OBSTACLE DISTANCE -->
+
+    <section class="card">
+
+        <h3 class="card-title">📡 OBSTACLE DETECTION</h3>
+
+        <div class="sensor-grid">
+
+            <div class="sensor">
+                <p>FRONT</p>
+                <h2 id="front">--</h2>
+                <small>cm</small>
+            </div>
+
+            <div class="sensor">
+                <p>LEFT</p>
+                <h2 id="left">--</h2>
+                <small>cm</small>
+            </div>
+
+            <div class="sensor">
+                <p>RIGHT</p>
+                <h2 id="right">--</h2>
+                <small>cm</small>
+            </div>
+
+        </div>
+
+        <div class="lidar">
+
+            <p>TF-LUNA LiDAR DISTANCE</p>
+
+            <h2 id="lidar">-- cm</h2>
+
+        </div>
+
+    </section>
+
+
+    <!-- ROBOT CONTROL -->
+
+    <section class="card">
+
+        <h3 class="card-title">🎮 ROBOT MOVEMENT</h3>
+
+        <div class="control-area">
+
+            <div class="empty"></div>
+
+            <button class="control-btn"
+                onpointerdown="move('forward', event)"
+                onpointerup="stopRobot()"
+                onpointercancel="stopRobot()"
+                oncontextmenu="return false">
+                ▲
+            </button>
+
+            <div class="empty"></div>
+
+
+            <button class="control-btn"
+                onpointerdown="move('left', event)"
+                onpointerup="stopRobot()"
+                onpointercancel="stopRobot()"
+                oncontextmenu="return false">
+                ◀
+            </button>
+
+            <button class="control-btn stop-btn"
+                onclick="stopRobot()">
+                STOP
+            </button>
+
+            <button class="control-btn"
+                onpointerdown="move('right', event)"
+                onpointerup="stopRobot()"
+                onpointercancel="stopRobot()"
+                oncontextmenu="return false">
+                ▶
+            </button>
+
+
+            <div class="empty"></div>
+
+            <button class="control-btn"
+                onpointerdown="move('backward', event)"
+                onpointerup="stopRobot()"
+                onpointercancel="stopRobot()"
+                oncontextmenu="return false">
+                ▼
+            </button>
+
+            <div class="empty"></div>
+
+        </div>
+
+        <p class="status-text" id="movementStatus">
+            Robot Status: STOPPED
+        </p>
+
+    </section>
+
+
+    <!-- BATTERY -->
+
+    <section class="card">
+
+        <h3 class="card-title">🔋 BATTERY MONITOR</h3>
+
+        <div class="battery">
+
+            <p>Battery Voltage</p>
+
+            <h2 id="battery">-- V</h2>
+
+        </div>
+
+    </section>
+
+
+    <!-- FOOTER -->
+
+    <footer>
+        ADVANCED WIRELESS ROBOTIC CAR<br>
+        OBSTACLE DETECTION & SMART NAVIGATION
+    </footer>
+
+</div>
+
+
+<script>
+
+/* ROBOT CONNECTION */
+
+let robotIP = "";
+let cameraURL = "";
+let connected = false;
+
+async function connectRobot() {
+
+    robotIP = document.getElementById("espIP").value.trim();
+    cameraURL = document.getElementById("cameraIP").value.trim();
+
+    if (!robotIP) {
+        alert("Please enter ESP32 IP address");
+        return;
+    }
+
+    document.getElementById("connectionMessage").innerText =
+        "Connecting to robot...";
+
+    try {
+
+        const response = await fetch(
+            `http://${robotIP}/api/status`,
+            { signal: AbortSignal.timeout(3000) }
+        );
+
+        if (!response.ok) throw new Error("Connection failed");
+
+        connected = true;
+
+        document.getElementById("wifiStatus").innerText =
+            "● CONNECTED";
+
+        document.getElementById("wifiStatus").style.color =
+            "#00ffad";
+
+        document.getElementById("connectionMessage").innerText =
+            "Robot connected successfully!";
+
+        if (cameraURL) {
+
+            const cam = document.getElementById("cameraFeed");
+
+            cam.src = cameraURL;
+
+            cam.style.display = "block";
+
+            document.getElementById("cameraPlaceholder").style.display =
+                "none";
+
+            cam.onerror = () => {
+                document.getElementById("cameraPlaceholder").style.display =
+                    "block";
+                document.getElementById("cameraPlaceholder").innerText =
+                    "Camera stream unavailable";
+                cam.style.display = "none";
+            };
+        }
+
+        updateSensors();
+
+    } catch (error) {
+
+        connected = false;
+
+        document.getElementById("wifiStatus").innerText =
+            "● DISCONNECTED";
+
+        document.getElementById("connectionMessage").innerText =
+            "Connection failed. Check ESP32 IP and Wi-Fi.";
+
+    }
+
+}
+
+
+/* SEND COMMAND TO ROBOT */
+
+async function sendCommand(direction) {
+
+    if (!connected) return;
+
+    try {
+
+        await fetch(`http://${robotIP}/api/control`, {
+
+            method: "POST",
+
+            headers: {
+                "Content-Type": "application/json"
+            },
+
+            body: JSON.stringify({
+                direction: direction
+            })
+
+        });
+
+    } catch (error) {
+
+        console.log("Command failed:", error);
+
+    }
+
+}
+
+
+/* MOVEMENT */
+
+function move(direction, event) {
+
+    if (event) event.preventDefault();
+
+    if (!connected) {
+        alert("Connect the robot first!");
+        return;
+    }
+
+    document.getElementById("movementStatus").innerText =
+        "Robot Status: " + direction.toUpperCase();
+
+    sendCommand(direction);
+
+}
+
+
+function stopRobot() {
+
+    document.getElementById("movementStatus").innerText =
+        "Robot Status: STOPPED";
+
+    if (connected) {
+        sendCommand("stop");
+    }
+
+}
+
+
+/* SENSOR DATA */
+
+async function updateSensors() {
+
+    if (!connected) return;
+
+    try {
+
+        const response = await fetch(
+            `http://${robotIP}/api/sensors`
+        );
+
+        if (!response.ok) throw new Error("Sensor request failed");
+
+        const data = await response.json();
+
+        document.getElementById("front").innerText =
+            data.front ?? "--";
+
+        document.getElementById("left").innerText =
+            data.left ?? "--";
+
+        document.getElementById("right").innerText =
+            data.right ?? "--";
+
+        document.getElementById("lidar").innerText =
+            (data.lidar ?? "--") + " cm";
+
+        document.getElementById("battery").innerText =
+            (data.battery ?? "--") + " V";
+
+    } catch (error) {
+
+        console.log("Sensor data unavailable:", error);
+
+    }
+
+}
+
+
+/* AUTOMATIC SENSOR REFRESH */
+
+setInterval(updateSensors, 1000);
+
+
+/* STOP WHEN PAGE IS HIDDEN */
+
+document.addEventListener("visibilitychange", () => {
+
+    if (document.hidden) {
+        stopRobot();
+    }
+
+});
+
+</script>
+
+</body>
+</html>
